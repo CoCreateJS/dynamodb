@@ -21,7 +21,7 @@ import object from "./object.js";
 
 /**
  * Routes CRUD requests to appropriate database, array, or object modules.
- * @param {Object} data - CRUD request payload containing method, database, array, organization_id, etc.
+ * @param {Object} data - CRUD request payload containing method, database, array, organizationId, etc.
  * @returns {Promise<Object>} Execution result from database layer
  * @public
  * @environment server

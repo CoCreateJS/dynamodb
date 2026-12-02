@@ -46,11 +46,11 @@ async function dbClient(data) {
 		const connectionKey = typeof storageUrl === "object"
 			? JSON.stringify(storageUrl)
 			: storageUrl;
-		if (!organizations[data.organization_id]) {
-			organizations[data.organization_id] = {};
+		if (!organizations[data.organizationId]) {
+			organizations[data.organizationId] = {};
 		}
 		try {
-			if (!organizations[data.organization_id][connectionKey]) {
+			if (!organizations[data.organizationId][connectionKey]) {
 				const connectionPromise = (async () => {
 					let config = {};
 
@@ -94,12 +94,12 @@ async function dbClient(data) {
 					return docClient;
 				})();
 
-				organizations[data.organization_id][connectionKey] = connectionPromise;
+				organizations[data.organizationId][connectionKey] = connectionPromise;
 			}
 
-			return await organizations[data.organization_id][connectionKey];
+			return await organizations[data.organizationId][connectionKey];
 		} catch (error) {
-			console.error(`${data.organization_id}: DynamoDB failed to connect`);
+			console.error(`${data.organizationId}: DynamoDB failed to connect`);
 			errorHandler(data, error);
 			return { status: false };
 		}
@@ -113,15 +113,15 @@ async function dbClient(data) {
  * Global Event Listener: orgDeleted
  * Cleans up active DynamoDB Client instances and destroys connection configurations.
  */
-process.on("orgDeleted", (organization_id) => {
-	const orgPools = organizations[organization_id];
+process.on("orgDeleted", (organizationId) => {
+	const orgPools = organizations[organizationId];
 	if (orgPools) {
-		console.log(`[DynamoDB Utilities] Cleanup Scheduled: Initiating 5-second grace period for Org: ${organization_id}`);
+		console.log(`[DynamoDB Utilities] Cleanup Scheduled: Initiating 5-second grace period for Org: ${organizationId}`);
 		setTimeout(async () => {
-			const currentPools = organizations[organization_id];
+			const currentPools = organizations[organizationId];
 			if (!currentPools) return;
 
-			console.log(`[DynamoDB Utilities] Cleanup Executing: Destroying active clients for Org: ${organization_id}`);
+			console.log(`[DynamoDB Utilities] Cleanup Executing: Destroying active clients for Org: ${organizationId}`);
 			const clientPromises = Object.values(currentPools);
 
 			for (const clientPromise of clientPromises) {
@@ -131,12 +131,12 @@ process.on("orgDeleted", (organization_id) => {
 						client.destroy();
 					}
 				} catch (err) {
-					console.error(`[DynamoDB Utilities] Error closing DynamoDB client for Org ${organization_id}:`, err);
+					console.error(`[DynamoDB Utilities] Error closing DynamoDB client for Org ${organizationId}:`, err);
 				}
 			}
 
-			delete organizations[organization_id];
-			console.log(`[DynamoDB Utilities] Memory Cleared: Registry freed for Org: ${organization_id}`);
+			delete organizations[organizationId];
+			console.log(`[DynamoDB Utilities] Memory Cleared: Registry freed for Org: ${organizationId}`);
 		}, 5000);
 	}
 });
@@ -160,7 +160,7 @@ async function executeUpdateTransaction(db, realTableName, itemId, rawUpdateInpu
 
 		if (!currentRecord) {
 			if (requestData.upsert || rawUpdateInput.upsert || rawUpdateInput.$upsert) {
-				currentRecord = { _id: itemId, organization_id: requestData.organization_id };
+				currentRecord = { _id: itemId, organizationId: requestData.organizationId };
 			} else {
 				return null;
 			}
@@ -168,21 +168,21 @@ async function executeUpdateTransaction(db, realTableName, itemId, rawUpdateInpu
 
 		const updated = {
 			on: new Date(requestData.timeStamp).toISOString(),
-			by: requestData.user_id || requestData.clientId
+			by: requestData.userId || requestData.clientId
 		};
 
 		const updatedPayload = applyMongoUpdate(currentRecord, rawUpdateInput);
 
 		const savePayload = { ...updatedPayload };
 		delete savePayload._id;
-		delete savePayload.organization_id;
+		delete savePayload.organizationId;
 		delete savePayload.created;
 		delete savePayload.updated;
 		delete savePayload.modified;
 
 		const recordToWrite = {
 			_id: itemId,
-			organization_id: requestData.organization_id,
+			organizationId: requestData.organizationId,
 			created: currentRecord.created || updated,
 			updated,
 			...savePayload
@@ -191,7 +191,7 @@ async function executeUpdateTransaction(db, realTableName, itemId, rawUpdateInpu
 		process.emit("usage", {
 			type: "egress",
 			data: { api: "transactWriteItem", table: realTableName, id: itemId },
-			organization_id: requestData.organization_id
+			organizationId: requestData.organizationId
 		});
 
 		// Commit using AWS SDK's atomic validation transaction
@@ -313,20 +313,20 @@ function applyMongoUpdate(record, updatePayload) {
 function compileFilterToDynamo(tableName, filter, organizationId) {
 	let params = {
 		TableName: tableName,
-		FilterExpression: "organization_id = :org_id",
+		FilterExpression: "organizationId = :org_id",
 		ExpressionAttributeValues: {
 			":org_id": organizationId
 		}
 	};
 
 	if (filter && filter.query) {
-		let filterExpressions = ["organization_id = :org_id"];
+		let filterExpressions = ["organizationId = :org_id"];
 		let expressionVals = { ":org_id": organizationId };
 		let expressionNames = {};
 		let count = 0;
 
 		for (let key in filter.query) {
-			if (["$or", "$and", "organization_id"].includes(key)) continue;
+			if (["$or", "$and", "organizationId"].includes(key)) continue;
 
 			let value = filter.query[key];
 			const valPlaceholder = `:val_${count}`;

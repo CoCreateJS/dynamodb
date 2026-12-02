@@ -38,7 +38,7 @@ function object(method, data) {
                 if (!Array.isArray(arrays)) arrays = [arrays];
 
                 for (let array of arrays) {
-                    const realTableName = `${data.organization_id}_${array}`;
+                    const realTableName = `${data.organizationId}_${array}`;
                     const reference = {
                         $storage: storageName,
                         $database: database,
@@ -81,21 +81,21 @@ function object(method, data) {
                             delete data[type][i].modified;
 
                             const id = data[type][i]._id || `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-                            const orgId = data.organization_id;
+                            const orgId = data.organizationId;
                             const created = {
                                 on: new Date(data.timeStamp).toISOString(),
-                                by: data.user_id || data.clientId
+                                by: data.userId || data.clientId
                             };
 
                             const recordPayload = { ...data[type][i] };
                             delete recordPayload._id;
-                            delete recordPayload.organization_id;
+                            delete recordPayload.organizationId;
                             delete recordPayload.created;
                             delete recordPayload.updated;
 
                             const finalItem = {
                                 _id: id,
-                                organization_id: orgId,
+                                organizationId: orgId,
                                 created,
                                 updated: created,
                                 ...recordPayload
@@ -104,7 +104,7 @@ function object(method, data) {
                             process.emit("usage", {
                                 type: "egress",
                                 data: { api: "putItem", table: realTableName, id },
-                                organization_id: data.organization_id
+                                organizationId: data.organizationId
                             });
 
                             await db.send(new PutCommand({
@@ -119,7 +119,7 @@ function object(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "getItem", table: realTableName, id: data[type][i]._id },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 const getRes = await db.send(new GetCommand({
@@ -153,11 +153,11 @@ function object(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "scanTable", table: realTableName },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 // Compile query filters dynamically
-                                let scanParams = compileFilterToDynamo(realTableName, queryFilter, data.organization_id);
+                                let scanParams = compileFilterToDynamo(realTableName, queryFilter, data.organizationId);
                                 const scanRes = await db.send(new ScanCommand(scanParams));
                                 
                                 let rows = scanRes.Items || [];
@@ -196,11 +196,11 @@ function object(method, data) {
                                     data[type][i] = { ...updatedDoc, $storage, $database, $array };
                                 }
                             } else if (isFilter) {
-                                let scanParams = compileFilterToDynamo(realTableName, queryFilter, data.organization_id);
+                                let scanParams = compileFilterToDynamo(realTableName, queryFilter, data.organizationId);
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "scanForUpdate", table: realTableName },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
                                 const scanRes = await db.send(new ScanCommand(scanParams));
 
@@ -217,7 +217,7 @@ function object(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "deleteItem", table: realTableName, id: data[type][i]._id },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
                                 await db.send(new DeleteCommand({
                                     TableName: realTableName,
@@ -225,11 +225,11 @@ function object(method, data) {
                                 }));
                                 data[type][i] = { _id: data[type][i]._id, $storage, $database, $array };
                             } else if (isFilter) {
-                                let scanParams = compileFilterToDynamo(realTableName, queryFilter, data.organization_id);
+                                let scanParams = compileFilterToDynamo(realTableName, queryFilter, data.organizationId);
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "scanForDelete", table: realTableName },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
                                 const scanRes = await db.send(new ScanCommand(scanParams));
 

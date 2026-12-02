@@ -27,13 +27,13 @@ function array(method, data) {
 
             let databasesLength = databases.length;
             for (let database of databases) {
-                const prefix = `${data.organization_id}_`;
+                const prefix = `${data.organizationId}_`;
 
                 if (method === "read") {
                     process.emit("usage", {
                         type: "egress",
                         data: { api: "listTables" },
-                        organization_id: data.organization_id
+                        organizationId: data.organizationId
                     });
 
                     const listRes = await db.send(new ListTablesCommand({}));
@@ -71,7 +71,7 @@ function array(method, data) {
                             process.emit("usage", {
                                 type: "egress",
                                 data: { api: "createTable", table: realTableName },
-                                organization_id: data.organization_id
+                                organizationId: data.organizationId
                             });
 
                             // DynamoDB requires a defined partition key scheme. We map '_id' as the primary hash key.
@@ -99,7 +99,7 @@ function array(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "renameTableEmulation", from: oldRealName, to: newRealName },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 // AWS DynamoDB does not natively support table renaming. We emulate this by creating
@@ -135,7 +135,7 @@ function array(method, data) {
                                 process.emit("usage", {
                                     type: "egress",
                                     data: { api: "deleteTable", table: realTableName },
-                                    organization_id: data.organization_id
+                                    organizationId: data.organizationId
                                 });
 
                                 await db.send(new DeleteTableCommand({ TableName: realTableName }));

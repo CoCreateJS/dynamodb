@@ -28,7 +28,7 @@ function database(method, data) {
                 process.emit("usage", {
                     type: "egress",
                     data: { api: "listDatabases", context: dbName },
-                    organization_id: data.organization_id
+                    organizationId: data.organizationId
                 });
 
                 if (data.filter && data.filter.query) {
@@ -44,14 +44,14 @@ function database(method, data) {
             if (method === "delete") {
                 // To drop a database partition, we scan and drop all tables belonging to the organization namespace
                 const listRes = await db.send(new ListTablesCommand({}));
-                const prefix = `${data.organization_id}_`;
+                const prefix = `${data.organizationId}_`;
                 
                 for (let tName of listRes.TableNames || []) {
                     if (tName.startsWith(prefix)) {
                         process.emit("usage", {
                             type: "egress",
                             data: { api: "deleteTable", table: tName },
-                            organization_id: data.organization_id
+                            organizationId: data.organizationId
                         });
                         await db.send(new DeleteTableCommand({ TableName: tName }));
                     }
