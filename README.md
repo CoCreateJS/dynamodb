@@ -68,7 +68,7 @@ When this operational payload is sent, CoCreate registers it, processes the nest
 
 ```json
 {
-  "method": "object.create",
+  "execute": "object.create",
   "storage": ["dynamodb", "mongodb", "qdrant"], // Array of storages to store in parallel!
   "database": "sales_analytics",
   "array": "order_events",
@@ -123,7 +123,7 @@ Querying targets a single database engine via a string filter syntax. The query 
 
 ```json
 {
-  "method": "object.read",
+  "execute": "object.read",
   "storage": "dynamodb",
   "database": "sales_analytics",
   "array": "order_events",
