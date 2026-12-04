@@ -1,3 +1,19 @@
+# [3.0.0](https://github.com/CoCreateJS/dynamodb/compare/v2.0.2...v3.0.0) (2026-12-04)
+
+
+* feat!: use camelCase identity fields ([adfb224](https://github.com/CoCreateJS/dynamodb/commit/adfb22481f82e33a7a9c7855c6d4da2436c461ac))
+
+
+### Bug Fixes
+
+* standardize execute database payloads ([ed3c7d6](https://github.com/CoCreateJS/dynamodb/commit/ed3c7d6f41d19ee2407b36f91ae93f3519b8cc8b))
+* update server dependencies and database behavior ([ab0f025](https://github.com/CoCreateJS/dynamodb/commit/ab0f025f18a102477c662754db00208a4c756772))
+
+
+### BREAKING CHANGES
+
+* Replace organization_id and user_id contracts with organizationId and userId.
+
 ## [2.0.2](https://github.com/CoCreateJS/dynamodb/compare/v2.0.1...v2.0.2) (2026-11-07)
 
 
