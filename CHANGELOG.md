@@ -1,3 +1,10 @@
+## [3.0.1](https://github.com/CoCreateJS/dynamodb/compare/v3.0.0...v3.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* update dependencies and release automation ([8a416a2](https://github.com/CoCreateJS/dynamodb/commit/8a416a2b9fdda7b3de15404df5c9fcf7239cffe7))
+
 # [3.0.0](https://github.com/CoCreateJS/dynamodb/compare/v2.0.2...v3.0.0) (2026-12-04)
 
 
